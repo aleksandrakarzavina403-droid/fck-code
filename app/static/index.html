@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM фонда — ФЦК МФТИ</title>
+<style>
+  :root{
+    --bg:#f4f5f7;--surface:#fff;--line:#e4e6ea;--line2:#cfd3da;
+    --tx:#1b1e25;--tx2:#565d6b;--tx3:#8a909c;
+    --acc:#173a6b;--acc2:#2b5fa8;--acc-bg:#e9f0f9;
+    --ok:#1a7a4c;--ok-bg:#e6f4ec;--warn:#8a5a00;--warn-bg:#fdf1dc;
+    --err:#a32d2d;--err-bg:#fbeaea;--pur:#5b3fa8;--pur-bg:#efeafb;--r:9px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+  .top{background:var(--acc);color:#fff;padding:0 22px;display:flex;align-items:center;height:54px;gap:14px}
+  .brand{font-size:15.5px;font-weight:600}.brand span{font-weight:400;opacity:.72;margin-left:9px;font-size:13px}
+  .badge{background:rgba(255,255,255,.16);padding:3px 10px;border-radius:20px;font-size:11px}
+  .nav{background:var(--surface);border-bottom:1px solid var(--line);padding:0 16px;display:flex;gap:1px;overflow-x:auto}
+  .nav button{background:none;border:none;padding:13px 15px;font-size:13.5px;color:var(--tx2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;font-family:inherit}
+  .nav button:hover{color:var(--tx);background:#fafbfc}
+  .nav button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 70px}
+  .page{display:none}.page.on{display:block}
+  h1{font-size:21px;font-weight:600;margin-bottom:3px}
+  .sub{color:var(--tx3);font-size:13px;margin-bottom:16px}
+  h2{font-size:15px;font-weight:600;margin:22px 0 10px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+  .kpi .l{font-size:12px;color:var(--tx3);margin-bottom:5px}.kpi .v{font-size:23px;font-weight:600}
+  .kpi .d{font-size:12px;margin-top:4px;color:var(--tx2)}
+  button.b{background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:7px 13px;font-size:13px;cursor:pointer;color:var(--tx);font-family:inherit}
+  button.b:hover{background:#eef1f5}button.b.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+  button.b.pri:hover{background:#102a4f}button.b.danger{color:var(--err);border-color:#e0b4b4}
+  button.b.sm{padding:4px 9px;font-size:12px}
+  .rowb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}.rowb .grow{flex:1}
+  table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  th{background:#fafbfc;text-align:left;padding:10px 12px;font-size:11px;color:var(--tx3);font-weight:600;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--line)}
+  td{padding:11px 12px;border-bottom:1px solid #f0f1f3;font-size:13.5px}tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fafbfc}tr.click{cursor:pointer}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+  td .s{display:block;font-size:11.5px;color:var(--tx3);margin-top:2px}
+  .t{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;white-space:nowrap}
+  .t.yk{background:var(--acc-bg);color:#14407a}.t.bank{background:var(--warn-bg);color:#7a5000}
+  .t.ok{background:var(--ok-bg);color:var(--ok)}.t.neu{background:#eef0f2;color:var(--tx2)}.t.pur{background:var(--pur-bg);color:var(--pur)}
+  .search{width:100%;max-width:280px;padding:8px 12px;border:1px solid var(--line2);border-radius:7px;font-size:13.5px;font-family:inherit}
+  .search:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-bg)}
+  .ov{display:none;position:fixed;inset:0;background:rgba(20,24,31,.5);z-index:50;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+  .ov.on{display:flex}
+  .mod{background:var(--surface);border-radius:11px;max-width:560px;width:100%;padding:22px 24px;margin:auto}
+  .mod h3{font-size:17px;font-weight:600;margin-bottom:4px}.mod .ms{font-size:13px;color:var(--tx3);margin-bottom:16px}
+  .fl{margin-bottom:13px}.fl label{display:block;font-size:12.5px;color:var(--tx2);margin-bottom:5px;font-weight:600}
+  .fl input,.fl select,.fl textarea{width:100%;padding:9px 11px;border:1px solid var(--line2);border-radius:7px;font-size:13.5px;font-family:inherit;background:var(--surface);color:var(--tx)}
+  .fl input:focus,.fl select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-bg)}
+  .fl2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fl .chk{display:flex;align-items:center;gap:8px}.fl .chk input{width:auto}
+  .mact{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+  .empty{text-align:center;padding:50px 20px;color:var(--tx3)}.empty .msg{font-size:15px;margin-bottom:6px;color:var(--tx2)}
+  .chk-ok{color:var(--ok);font-size:11.5px;margin-top:3px;font-weight:600}
+  .dh{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+  .av{width:48px;height:48px;border-radius:50%;background:var(--acc-bg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;flex:0 0 48px}
+  .dh .n{font-size:17px;font-weight:600}.dh .m{font-size:13px;color:var(--tx3)}
+  .back{color:var(--acc2);font-size:13px;cursor:pointer;margin-bottom:14px;display:inline-block}.back:hover{text-decoration:underline}
+  .note{font-size:12.5px;color:var(--tx3);margin-top:12px;line-height:1.6}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;padding:11px 20px;border-radius:8px;font-size:13.5px;box-shadow:0 4px 16px rgba(0,0,0,.2);z-index:100;opacity:0;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+  .bar{height:7px;background:#eef0f2;border-radius:4px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--acc2);border-radius:4px}
+  .brow{margin-bottom:12px}.brow .h{display:flex;justify-content:space-between;font-size:12.5px}
+  .warn-box{background:var(--warn-bg);border:1px solid #f0d9a8;color:#5c3d00;border-radius:7px;padding:10px 12px;font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">CRM фонда <span>ФЦК МФТИ</span></div>
+  <span class="badge">рабочая версия · через сервер</span>
+</div>
+<nav class="nav">
+  <button class="on" data-p="dash">Дашборд</button>
+  <button data-p="donors">Доноры</button>
+  <button data-p="payments">Платежи</button>
+  <button data-p="capitals">Целевые капиталы</button>
+  <button data-p="analytics">Аналитика</button>
+</nav>
+<div class="wrap">
+  <div class="page on" id="dash">
+    <h1>Дашборд фонда</h1><div class="sub">Данные приходят с сервера · считаются из базы</div>
+    <div class="kpis" id="dashKpis"></div>
+    <h2>Сборы по целевым капиталам</h2><div class="card" id="dashCaps"></div>
+  </div>
+  <div class="page" id="donors">
+    <div id="donorsList">
+      <h1>Доноры</h1><div class="sub">Карточки дарителей · показатели считаются из платежей</div>
+      <div class="rowb"><input class="search" id="donorSearch" placeholder="Поиск по ФИО или email…" oninput="loadDonors()"><div class="grow"></div><button class="b pri" onclick="openDonorForm()">+ Добавить донора</button></div>
+      <div id="donorTable"></div>
+    </div>
+    <div id="donorDetail" style="display:none"></div>
+  </div>
+  <div class="page" id="payments">
+    <h1>Платежи</h1><div class="sub">Реестр пожертвований · номер присваивает сервер, без дублей</div>
+    <div class="rowb"><input class="search" id="paySearch" placeholder="Поиск по донору…" oninput="loadPayments()"><div class="grow"></div><button class="b pri" onclick="openPaymentForm()">+ Внести платёж</button></div>
+    <div id="payTable"></div>
+  </div>
+  <div class="page" id="capitals">
+    <h1>Целевые капиталы</h1><div class="sub">Фонд заводит и ведёт капиталы сам</div>
+    <div class="rowb"><div class="grow"></div><button class="b pri" onclick="openCapitalForm()">+ Завести капитал</button></div>
+    <div id="capTable"></div>
+  </div>
+  <div class="page" id="analytics">
+    <h1>Аналитика по донорам</h1><div class="sub">Считается на сервере из базы</div>
+    <div class="kpis" id="anKpis"></div>
+    <h2>Кто жертвует больше всех</h2><div id="anTop"></div>
+  </div>
+</div>
+
+<!-- модалки -->
+<div class="ov" id="ovDonor"><div class="mod">
+  <h3 id="donorFormTitle">Новый донор</h3><div class="ms">Данные сохранятся в базе на сервере</div>
+  <input type="hidden" id="dId">
+  <div class="fl"><label>ФИО *</label><input id="dName" placeholder="Иванов Иван Иванович"></div>
+  <div class="fl2"><div class="fl"><label>Email</label><input id="dEmail"></div><div class="fl"><label>Телефон</label><input id="dPhone"></div></div>
+  <div class="fl2"><div class="fl"><label>Тип</label><select id="dType"><option>Физлицо</option><option>Юрлицо</option></select></div><div class="fl"><label>Сегмент</label><select id="dSeg"><option value="">— не задан —</option><option>Фиолетовый</option><option>Синий</option><option>Зелёный</option><option>Жёлтый</option></select></div></div>
+  <div class="fl2"><div class="fl"><label>Факультет</label><input id="dFac"></div><div class="fl"><label>Год выпуска</label><input id="dYear"></div></div>
+  <div class="fl"><label>Работа, должность</label><input id="dJob"></div>
+  <div class="fl"><label class="chk"><input type="checkbox" id="dAnon"> Анонимный донор</label></div>
+  <div id="dupWarn"></div>
+  <div class="mact"><button class="b" onclick="closeOv()">Отмена</button><button class="b pri" onclick="saveDonor()">Сохранить</button></div>
+</div></div>
+
+<div class="ov" id="ovPay"><div class="mod">
+  <h3>Внести платёж</h3><div class="ms">Уникальный номер присвоит сервер. Показатели донора пересчитаются.</div>
+  <div class="fl"><label>Донор *</label><select id="pDonor"></select></div>
+  <div class="fl2"><div class="fl"><label>Сумма, ₽ *</label><input id="pAmount" type="number"></div><div class="fl"><label>Дата</label><input id="pDate" type="date"></div></div>
+  <div class="fl2"><div class="fl"><label>Целевой капитал</label><select id="pCapital"></select></div><div class="fl"><label>Источник</label><select id="pSource"><option>ЮKassa</option><option>Банк</option><option>Наличные</option></select></div></div>
+  <div class="fl"><label class="chk"><input type="checkbox" id="pRec"> Рекуррентный платёж (подписка)</label></div>
+  <div class="mact"><button class="b" onclick="closeOv()">Отмена</button><button class="b pri" onclick="savePayment()">Внести платёж</button></div>
+</div></div>
+
+<div class="ov" id="ovCap"><div class="mod">
+  <h3>Целевой капитал</h3><div class="ms">Фонд заводит капитал сам, без разработчиков</div>
+  <input type="hidden" id="cId">
+  <div class="fl2"><div class="fl"><label>Номер *</label><input id="cNum" type="number"></div><div class="fl"><label>Код</label><input id="cCode" placeholder="ck6"></div></div>
+  <div class="fl"><label>Название *</label><input id="cName"></div>
+  <div class="fl2"><div class="fl"><label>Тело капитала, ₽</label><input id="cBody" type="number"></div><div class="fl"><label>Статус</label><select id="cStatus"><option>Активен</option><option>Формируется</option><option>Закрыт</option></select></div></div>
+  <div class="mact"><button class="b" onclick="closeOv()">Отмена</button><button class="b pri" onclick="saveCapital()">Сохранить</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API=''; // тот же адрес, что и страница
+let donorsCache=[], capitalsCache=[];
+function fmt(n){return (Number(n)||0).toLocaleString('ru-RU')+' ₽';}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function initials(n){const p=(n||'').trim().split(/\s+/);return ((p[0]||'')[0]||'').toUpperCase()+((p[1]||'')[0]||'').toUpperCase();}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+async function api(path,opts){const r=await fetch(API+path,opts);if(!r.ok&&r.status!==422){let msg='Ошибка сервера';try{msg=(await r.json()).detail||msg;}catch(e){}throw new Error(msg);}return r.json();}
+
+function go(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  document.getElementById(p).classList.add('on');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  if(p==='dash')loadDash();
+  if(p==='donors'){showDonorList();loadDonors();}
+  if(p==='payments')loadPayments();
+  if(p==='capitals')loadCapitals();
+  if(p==='analytics')loadAnalytics();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+
+// ДАШБОРД
+async function loadDash(){
+  const d=await api('/api/dashboard');
+  document.getElementById('dashKpis').innerHTML=`
+    <div class="kpi"><div class="l">Собрано всего</div><div class="v">${fmt(d.total_raised)}</div><div class="d">${d.payments_count} платежей</div></div>
+    <div class="kpi"><div class="l">Доноров в базе</div><div class="v">${d.donors_count}</div><div class="d">${d.active_donors} с платежами</div></div>
+    <div class="kpi"><div class="l">Рекурренты</div><div class="v">${d.recurrent_donors}</div></div>
+    <div class="kpi"><div class="l">Капиталов</div><div class="v">${d.capitals.length}</div></div>`;
+  const max=Math.max(1,...d.capitals.map(c=>c.raised));
+  document.getElementById('dashCaps').innerHTML = d.capitals.length? d.capitals.map(c=>
+    `<div class="brow"><div class="h"><span>ЦК №${c.number} · ${esc(c.name)}</span><b>${fmt(c.raised)}</b></div><div class="bar"><i style="width:${Math.round(c.raised/max*100)}%"></i></div></div>`).join('')
+    : '<div class="empty"><div class="msg">Нет капиталов</div></div>';
+}
+
+// ДОНОРЫ
+function showDonorList(){document.getElementById('donorsList').style.display='block';document.getElementById('donorDetail').style.display='none';}
+async function loadDonors(){
+  const q=document.getElementById('donorSearch').value;
+  const list=await api('/api/donors?q='+encodeURIComponent(q));
+  donorsCache=list;
+  if(!list.length){document.getElementById('donorTable').innerHTML='<div class="empty"><div class="msg">Пока нет доноров</div></div>';return;}
+  document.getElementById('donorTable').innerHTML='<table><thead><tr><th>ФИО</th><th style="width:60px">Тип</th><th style="width:110px">Сегмент</th><th style="width:120px;text-align:right">Всего</th><th style="width:56px;text-align:right">Плат.</th><th style="width:100px;text-align:right">Ср. чек</th></tr></thead><tbody>'+
+    list.map(d=>`<tr class="click" onclick="showDonor(${d.id})"><td>${d.is_anonymous?'<span class="t neu">аноним</span> ':''}${esc(d.name)}<span class="s">${esc(d.faculty||'')}${d.grad_year?' · '+esc(d.grad_year):''}${d.email?' · '+esc(d.email):''}</span></td><td><span class="t ${d.donor_type==='Юрлицо'?'warn':'neu'}">${d.donor_type==='Юрлицо'?'юр':'физ'}</span></td><td>${d.segment?'<span class="t pur">'+esc(d.segment)+'</span>':'—'}</td><td class="num">${fmt(d.total)}</td><td class="num">${d.count}</td><td class="num">${fmt(d.avg)}</td></tr>`).join('')+'</tbody></table>';
+}
+async function showDonor(id){
+  const d=await api('/api/donors/'+id);
+  const pays=(await api('/api/payments')).filter(p=>p.donor_id===id);
+  const checkOk=d.count>0 && d.avg===Math.round(d.total/d.count);
+  let rows=pays.sort((a,b)=>b.payment_date<a.payment_date?-1:1).map(p=>`<tr><td>${p.payment_date}</td><td>${esc(p.capital_name||'—')}${p.is_recurrent?'<span class="s">рекуррент</span>':''}</td><td><span class="t ${p.source==='Банк'?'bank':'yk'}">${esc(p.source)}</span></td><td class="num">${fmt(p.amount)}</td></tr>`).join('');
+  if(!rows)rows='<tr><td colspan="4" style="text-align:center;color:var(--tx3);padding:20px">Платежей пока нет</td></tr>';
+  document.getElementById('donorDetail').innerHTML=`
+    <span class="back" onclick="showDonorList()">← ко всем донорам</span>
+    <div class="card" style="margin-bottom:14px"><div class="dh"><div class="av">${initials(d.name)}</div>
+      <div style="flex:1"><div class="n">${d.is_anonymous?'Анонимный даритель':esc(d.name)}</div>
+        <div class="m">${d.donor_type}${d.faculty?' · '+esc(d.faculty):''}${d.grad_year?' · выпуск '+esc(d.grad_year):''}${d.email?' · '+esc(d.email):''}</div></div>
+      ${d.is_recurrent?'<span class="t ok">рекуррент</span>':''}</div>
+      <div class="kpis" style="margin-bottom:0">
+        <div class="kpi"><div class="l">Всего пожертвовано</div><div class="v">${fmt(d.total)}</div></div>
+        <div class="kpi"><div class="l">Платежей</div><div class="v">${d.count}</div></div>
+        <div class="kpi"><div class="l">Средний чек</div><div class="v">${fmt(d.avg)}</div>${checkOk?'<div class="chk-ok">✓ сходится</div>':''}</div>
+        <div class="kpi"><div class="l">Последнее</div><div class="v" style="font-size:16px">${d.last_date||'—'}</div></div>
+      </div></div>
+    <div class="rowb"><h2 style="margin:0;flex:1">История платежей</h2>
+      <button class="b sm" onclick="editDonor(${d.id})">Редактировать</button>
+      <button class="b sm danger" onclick="deleteDonor(${d.id})">Удалить</button></div>
+    <table><thead><tr><th style="width:110px">Дата</th><th>Целевой капитал</th><th style="width:90px">Источник</th><th style="width:110px;text-align:right">Сумма</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="note">Показатели считаются на сервере из платежей — рассогласовать их вручную нельзя.</div>`;
+  document.getElementById('donorsList').style.display='none';
+  document.getElementById('donorDetail').style.display='block';window.scrollTo(0,0);
+}
+function openDonorForm(){document.getElementById('donorFormTitle').textContent='Новый донор';['dId','dName','dEmail','dPhone','dFac','dYear','dJob'].forEach(i=>document.getElementById(i).value='');document.getElementById('dType').value='Физлицо';document.getElementById('dSeg').value='';document.getElementById('dAnon').checked=false;document.getElementById('dupWarn').innerHTML='';openOv('ovDonor');}
+function editDonor(id){const d=donorsCache.find(x=>x.id===id)||{};document.getElementById('donorFormTitle').textContent='Редактировать донора';document.getElementById('dId').value=id;document.getElementById('dName').value=d.name||'';document.getElementById('dEmail').value=d.email||'';document.getElementById('dPhone').value=d.phone||'';document.getElementById('dType').value=d.donor_type||'Физлицо';document.getElementById('dSeg').value=d.segment||'';document.getElementById('dFac').value=d.faculty||'';document.getElementById('dYear').value=d.grad_year||'';document.getElementById('dJob').value=d.job||'';document.getElementById('dAnon').checked=!!d.is_anonymous;document.getElementById('dupWarn').innerHTML='';openOv('ovDonor');}
+async function saveDonor(){
+  const name=document.getElementById('dName').value.trim();if(!name){toast('Укажите ФИО');return;}
+  const id=document.getElementById('dId').value;
+  const body={name,email:document.getElementById('dEmail').value.trim(),phone:document.getElementById('dPhone').value.trim(),donor_type:document.getElementById('dType').value,segment:document.getElementById('dSeg').value,faculty:document.getElementById('dFac').value.trim(),grad_year:document.getElementById('dYear').value.trim(),job:document.getElementById('dJob').value.trim(),is_anonymous:document.getElementById('dAnon').checked,force:document.getElementById('dupWarn').dataset.confirmed==='1'};
+  try{
+    if(id){await api('/api/donors/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});toast('Донор обновлён');}
+    else{const r=await api('/api/donors',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(r.duplicate){document.getElementById('dupWarn').innerHTML=`<div class="warn-box"><b>Возможный дубль:</b> «${esc(r.existing_name)}» уже есть (совпадение по ${r.reason}). Всё равно сохранить?</div>`;document.getElementById('dupWarn').dataset.confirmed='1';return;}
+      toast('Донор добавлен');}
+    document.getElementById('dupWarn').dataset.confirmed='';closeOv();loadDonors();
+  }catch(e){toast(e.message);}
+}
+async function deleteDonor(id){if(!confirm('Удалить донора вместе с его платежами?'))return;await api('/api/donors/'+id,{method:'DELETE'});toast('Донор удалён');showDonorList();loadDonors();}
+
+// ПЛАТЕЖИ
+async function loadPayments(){
+  const q=document.getElementById('paySearch').value;
+  const list=await api('/api/payments?q='+encodeURIComponent(q));
+  if(!list.length){document.getElementById('payTable').innerHTML='<div class="empty"><div class="msg">Пока нет платежей</div></div>';return;}
+  document.getElementById('payTable').innerHTML='<table><thead><tr><th style="width:110px">Номер / дата</th><th>Донор / капитал</th><th style="width:90px">Источник</th><th style="width:110px;text-align:right">Сумма</th><th></th></tr></thead><tbody>'+
+    list.map(p=>`<tr><td>${p.unique_number}<span class="s">${p.payment_date}</span></td><td>${esc(p.donor_name||'—')}<span class="s">${esc(p.capital_name||'—')}${p.is_recurrent?' · рекуррент':''}</span></td><td><span class="t ${p.source==='Банк'?'bank':'yk'}">${esc(p.source)}</span></td><td class="num">${fmt(p.amount)}</td><td style="width:40px"><button class="b sm danger" onclick="deletePayment(${p.id})">×</button></td></tr>`).join('')+'</tbody></table>';
+}
+async function openPaymentForm(){
+  const donors=await api('/api/donors');if(!donors.length){toast('Сначала добавьте донора');return;}
+  capitalsCache=await api('/api/capitals');
+  document.getElementById('pDonor').innerHTML=donors.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');
+  document.getElementById('pCapital').innerHTML='<option value="">— не задан —</option>'+capitalsCache.map(c=>`<option value="${c.id}">ЦК №${c.number} · ${esc(c.name)}</option>`).join('');
+  document.getElementById('pAmount').value='';document.getElementById('pDate').value=new Date().toISOString().slice(0,10);document.getElementById('pSource').value='ЮKassa';document.getElementById('pRec').checked=false;
+  openOv('ovPay');
+}
+async function savePayment(){
+  const donor_id=Number(document.getElementById('pDonor').value);
+  const amount=Number(document.getElementById('pAmount').value);
+  if(!amount||amount<=0){toast('Укажите сумму');return;}
+  const cap=document.getElementById('pCapital').value;
+  const body={donor_id,amount,payment_date:document.getElementById('pDate').value||null,capital_id:cap?Number(cap):null,source:document.getElementById('pSource').value,is_recurrent:document.getElementById('pRec').checked};
+  try{const r=await api('/api/payments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});closeOv();loadPayments();toast('Платёж '+r.number+' внесён');}catch(e){toast(e.message);}
+}
+async function deletePayment(id){if(!confirm('Удалить платёж?'))return;await api('/api/payments/'+id,{method:'DELETE'});loadPayments();toast('Платёж удалён');}
+
+// КАПИТАЛЫ
+async function loadCapitals(){
+  const list=await api('/api/capitals');capitalsCache=list;
+  if(!list.length){document.getElementById('capTable').innerHTML='<div class="empty"><div class="msg">Нет капиталов</div></div>';return;}
+  document.getElementById('capTable').innerHTML='<table><thead><tr><th style="width:70px">№</th><th>Название</th><th style="width:150px;text-align:right">Тело капитала</th><th style="width:120px;text-align:right">Собрано</th><th style="width:100px">Статус</th><th></th></tr></thead><tbody>'+
+    list.map(c=>`<tr><td>№${c.number}<span class="s">${esc(c.code||'')}</span></td><td>${esc(c.name)}</td><td class="num">${fmt(c.body)}</td><td class="num">${fmt(c.raised)}</td><td><span class="t ${c.status==='Активен'?'ok':'neu'}">${esc(c.status)}</span></td><td style="width:80px"><button class="b sm" onclick="editCapital(${c.id})">✎</button> <button class="b sm danger" onclick="deleteCapital(${c.id})">×</button></td></tr>`).join('')+'</tbody></table>';
+}
+function openCapitalForm(){['cId','cNum','cCode','cName','cBody'].forEach(i=>document.getElementById(i).value='');document.getElementById('cStatus').value='Активен';openOv('ovCap');}
+function editCapital(id){const c=capitalsCache.find(x=>x.id===id)||{};document.getElementById('cId').value=id;document.getElementById('cNum').value=c.number;document.getElementById('cCode').value=c.code||'';document.getElementById('cName').value=c.name;document.getElementById('cBody').value=c.body||'';document.getElementById('cStatus').value=c.status;openOv('ovCap');}
+async function saveCapital(){
+  const number=Number(document.getElementById('cNum').value);const name=document.getElementById('cName').value.trim();
+  if(!number||!name){toast('Укажите номер и название');return;}
+  const id=document.getElementById('cId').value;
+  const body={number,code:document.getElementById('cCode').value.trim(),name,body:Number(document.getElementById('cBody').value)||0,status:document.getElementById('cStatus').value};
+  try{if(id){await api('/api/capitals/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});toast('Капитал обновлён');}else{await api('/api/capitals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});toast('Капитал заведён');}closeOv();loadCapitals();}catch(e){toast(e.message);}
+}
+async function deleteCapital(id){if(!confirm('Удалить капитал?'))return;await api('/api/capitals/'+id,{method:'DELETE'});loadCapitals();toast('Капитал удалён');}
+
+// АНАЛИТИКА
+async function loadAnalytics(){
+  const a=await api('/api/analytics');
+  const recAvg=0;
+  document.getElementById('anKpis').innerHTML=`
+    <div class="kpi"><div class="l">Собрано всего</div><div class="v">${fmt(a.total_raised)}</div></div>
+    <div class="kpi"><div class="l">Доноров с платежами</div><div class="v">${a.active_donors}</div></div>
+    <div class="kpi"><div class="l">Рекурренты</div><div class="v">${a.recurrent_donors}</div></div>
+    <div class="kpi"><div class="l">Всего платежей</div><div class="v">${a.payments_count}</div></div>`;
+  if(!a.top_donors.length){document.getElementById('anTop').innerHTML='<div class="empty"><div class="msg">Нет данных</div></div>';return;}
+  document.getElementById('anTop').innerHTML='<table><thead><tr><th style="width:40px">#</th><th>Донор</th><th style="width:80px;text-align:right">Платежей</th><th style="width:130px;text-align:right">Всего</th></tr></thead><tbody>'+
+    a.top_donors.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}<span class="s">${esc(x.faculty||'')}</span></td><td class="num">${x.count}</td><td class="num">${fmt(x.total)}</td></tr>`).join('')+'</tbody></table>';
+}
+
+function openOv(id){document.getElementById(id).classList.add('on');}
+function closeOv(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));}
+document.querySelectorAll('.ov').forEach(o=>o.onclick=function(e){if(e.target===this)closeOv();});
+
+loadDash();
+</script>
+</body>
+</html>
